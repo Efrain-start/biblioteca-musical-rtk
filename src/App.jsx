@@ -1,42 +1,88 @@
-import { useEffect, useState } from "react";
+// src/App.jsx
+import { useState } from "react";
+import { Routes, Route } from "react-router-dom";
+
 import Header from "./components/Header";
-import SearchResults from "./components/SearchResults";
 import Library from "./components/Library";
-import { mockSearchResults } from "./data/mockSongs";
+import SearchResults from "./components/SearchResults";
+import SearchBar from "./components/SearchBar";
+import SongDetail from "./components/SongDetail";
+
+import { useFetch } from "./hooks/useFetch";
+
+const BASE_URL = "https://theaudiodb.com/api/v1/json/2";
 
 export default function App() {
-  const [results] = useState(mockSearchResults);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [apiUrl, setApiUrl] = useState(null);
   const [library, setLibrary] = useState([]);
 
-  const addToLibrary = (song) => {
-    setLibrary((prev) => {
-      const exists = prev.some((s) => s.id === song.id);
-      return exists ? prev : [...prev, song];
-    });
+  const { data, loading, error, refetch } = useFetch(apiUrl);
+  const albums = data?.album || [];
+
+  const handleSearch = (term) => {
+    const trimmed = term.trim();
+    if (!trimmed) return;
+
+    setSearchTerm(trimmed);
+
+    const url = `${BASE_URL}/searchalbum.php?s=${encodeURIComponent(trimmed)}`;
+    setApiUrl(url);
   };
 
-  const removeFromLibrary = (id) => {
-    setLibrary((prev) => prev.filter((s) => s.id !== id));
+  const handleRemoveFromLibrary = (id) => {
+    setLibrary((prev) => prev.filter((item) => item.id !== id));
   };
-
-  useEffect(() => {
-    console.log(`Biblioteca actualizada: ${library.length} canciones`, library);
-  }, [library]);
 
   return (
     <>
-      <Header title="Biblioteca Musical (Hooks + Funcionales)" />
-      <main className="container">
-        <section className="panel">
-          <h2>Resultados de búsqueda</h2>
-          <SearchResults songs={results} library={library} onAdd={addToLibrary} />
-        </section>
+      <Header title="Biblioteca Musical (API + Hooks)" />
 
-        <section className="panel">
-          <h2>Mi biblioteca</h2>
-          <Library songs={library} onRemove={removeFromLibrary} />
-        </section>
-      </main>
+      <Routes>
+        {/* Página principal */}
+        <Route
+          path="/"
+          element={
+            <main className="container">
+              <section className="panel">
+                <h2>Buscar artista</h2>
+
+                <SearchBar onSearch={handleSearch} initialValue={searchTerm} />
+
+                {loading && <p>Cargando...</p>}
+
+                {error && (
+                  <div>
+                    <p>
+                      Hubo un problema al cargar los datos. Intenta nuevamente.
+                    </p>
+                    <p style={{ fontSize: "0.9rem", opacity: 0.7 }}>
+                      Detalle técnico: {error}
+                    </p>
+                    <button onClick={refetch}>Reintentar</button>
+                  </div>
+                )}
+
+                {!loading && !error && (
+                  <SearchResults albums={albums} />
+                )}
+
+                {!loading && !error && searchTerm && albums.length === 0 && (
+                  <p>No se encontraron resultados para "{searchTerm}".</p>
+                )}
+              </section>
+
+              <section className="panel">
+                <h2>Mi biblioteca</h2>
+                <Library songs={library} onRemove={handleRemoveFromLibrary} />
+              </section>
+            </main>
+          }
+        />
+
+        {/* Detalle de "canción" (aquí uso detalle de álbum) */}
+        <Route path="/song/:id" element={<SongDetail />} />
+      </Routes>
     </>
   );
 }
