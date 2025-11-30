@@ -1,23 +1,23 @@
 import { useState } from "react";
+import { Form, Input, Btn } from "./SearchBarStyles";
 
 export default function SearchBar({ onSearch, initialValue = "" }) {
-  const [term, setTerm] = useState(initialValue);
+  const [value, setValue] = useState(initialValue);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!term.trim()) return;
-    onSearch(term);
+    onSearch?.(value);
   };
 
   return (
-    <form className="searchbar" onSubmit={handleSubmit}>
-      <input
+    <Form onSubmit={handleSubmit}>
+      <Input
         type="text"
         placeholder="Escribe un artista..."
-        value={term}
-        onChange={(e) => setTerm(e.target.value)}
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
       />
-      <button type="submit">Buscar</button>
-    </form>
+      <Btn type="submit">Buscar</Btn>
+    </Form>
   );
 }

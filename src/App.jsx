@@ -1,3 +1,8 @@
+import { ThemeProvider } from "styled-components";
+import GlobalStyle from "./styles/GlobalStyle";
+import theme from "./styles/theme";
+
+
 // src/App.jsx
 import { useState } from "react";
 import { Routes, Route } from "react-router-dom";
@@ -16,7 +21,7 @@ export default function App() {
   const [searchTerm, setSearchTerm] = useState("");
   const [apiUrl, setApiUrl] = useState(null);
   const [library, setLibrary] = useState([]);
-
+  
   const { data, loading, error, refetch } = useFetch(apiUrl);
   const albums = data?.album || [];
 
@@ -34,55 +39,53 @@ export default function App() {
     setLibrary((prev) => prev.filter((item) => item.id !== id));
   };
 
-  return (
-    <>
-      <Header title="Biblioteca Musical (API + Hooks)" />
+ return (
+  <ThemeProvider theme={theme}>
+    <GlobalStyle />
 
-      <Routes>
-        {/* Página principal */}
-        <Route
-          path="/"
-          element={
-            <main className="container">
-              <section className="panel">
-                <h2>Buscar artista</h2>
+    <Header title="Biblioteca Musical (API + Hooks)" />
 
-                <SearchBar onSearch={handleSearch} initialValue={searchTerm} />
+    <Routes>
+      {/* Página principal */}
+      <Route
+        path="/"
+        element={
+          <main className="container">
+            <section className="panel">
+              <h2>Buscar artista</h2>
 
-                {loading && <p>Cargando...</p>}
+              <SearchBar onSearch={handleSearch} initialValue={searchTerm} />
 
-                {error && (
-                  <div>
-                    <p>
-                      Hubo un problema al cargar los datos. Intenta nuevamente.
-                    </p>
-                    <p style={{ fontSize: "0.9rem", opacity: 0.7 }}>
-                      Detalle técnico: {error}
-                    </p>
-                    <button onClick={refetch}>Reintentar</button>
-                  </div>
-                )}
+              {loading && <p>Cargando...</p>}
 
-                {!loading && !error && (
-                  <SearchResults albums={albums} />
-                )}
+              {error && (
+                <div>
+                  <p>Hubo un problema al cargar los datos. Intenta nuevamente.</p>
+                  <p style={{ fontSize: "0.9rem", opacity: 0.7 }}>
+                    Detalle técnico: {error}
+                  </p>
+                  <button onClick={refetch}>Reintentar</button>
+                </div>
+              )}
 
-                {!loading && !error && searchTerm && albums.length === 0 && (
-                  <p>No se encontraron resultados para "{searchTerm}".</p>
-                )}
-              </section>
+              {!loading && !error && <SearchResults albums={albums} />}
 
-              <section className="panel">
-                <h2>Mi biblioteca</h2>
-                <Library songs={library} onRemove={handleRemoveFromLibrary} />
-              </section>
-            </main>
-          }
-        />
+              {!loading && !error && searchTerm && albums.length === 0 && (
+                <p>No se encontraron resultados para "{searchTerm}".</p>
+              )}
+            </section>
 
-        {/* Detalle de "canción" (aquí uso detalle de álbum) */}
-        <Route path="/song/:id" element={<SongDetail />} />
-      </Routes>
-    </>
-  );
-}
+            <section className="panel">
+              <h2>Mi biblioteca</h2>
+              <Library songs={library} onRemove={handleRemoveFromLibrary} />
+            </section>
+          </main>
+        }
+      />
+
+      {/* Detalle de "canción" (aquí uso detalle de álbum) */}
+      <Route path="/song/:id" element={<SongDetail />} />
+    </Routes>
+  </ThemeProvider>
+);}
+

@@ -1,4 +1,14 @@
-import "./styles.css";
+import {
+  SongCard,
+  SongMeta,
+  SongTitle,
+  SongArtist,
+  SongAlbum,
+  SongRight,
+  SongButton,
+  SongButtonDanger,
+  Duration,
+} from "./SongStyles";
 
 export default function Song({
   song,
@@ -11,34 +21,34 @@ export default function Song({
   const { title, artist, album, duration } = song;
 
   return (
-    <div className="song">
-      <div className="song__meta">
-        <strong className="song__title">{title}</strong>
-        <span className="song__artist">{artist}</span>
-        <span className="song__album">· {album}</span>
-      </div>
+    <SongCard>
+      <SongMeta>
+        <SongTitle>{title}</SongTitle>
+        <SongArtist>{artist}</SongArtist>
+        <SongAlbum>· {album}</SongAlbum>
+      </SongMeta>
 
-      <div className="song__right">
-        <span className="song__duration">{duration}</span>
+      <SongRight>
+        <Duration>{duration}</Duration>
+
         {actionLabel && (
-          <button
-            className="song__btn"
+          <SongButton
             onClick={() => onAction?.(song)}
             disabled={disabled}
             aria-disabled={disabled}
           >
-            {disabled ? "Ya en biblioteca" : actionLabel}
-          </button>
+            {disabled ? "Ya está en biblioteca" : actionLabel}
+          </SongButton>
         )}
+
         {secondaryActionLabel && (
-          <button
-            className="song__btn song__btn--danger"
+          <SongButtonDanger
             onClick={() => onSecondaryAction?.(song.id)}
           >
             {secondaryActionLabel}
-          </button>
+          </SongButtonDanger>
         )}
-      </div>
-    </div>
+      </SongRight>
+    </SongCard>
   );
 }

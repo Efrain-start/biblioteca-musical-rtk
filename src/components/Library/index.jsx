@@ -1,20 +1,28 @@
+// src/components/Library/index.jsx
 import Song from "../Song";
-import "./styles.css";
+import { LibraryWrapper, LibraryGrid, EmptyText } from "./LibraryStyles";
 
 export default function Library({ songs = [], onRemove }) {
+  if (!songs.length) {
+    return (
+      <LibraryWrapper>
+        <EmptyText>Aún no agregas canciones.</EmptyText>
+      </LibraryWrapper>
+    );
+  }
+
   return (
-    <div className="library">
-      {songs.map((song) => (
-        <Song
-          key={song.id}
-          song={song}
-          secondaryActionLabel="Quitar"
-          onSecondaryAction={onRemove}
-        />
-      ))}
-      {songs.length === 0 && (
-        <p className="library__empty">Aún no agregas canciones.</p>
-      )}
-    </div>
+    <LibraryWrapper>
+      <LibraryGrid>
+        {songs.map((song) => (
+          <Song
+            key={song.id}
+            song={song}
+            secondaryActionLabel="Quitar"
+            onSecondaryAction={onRemove}
+          />
+        ))}
+      </LibraryGrid>
+    </LibraryWrapper>
   );
 }
