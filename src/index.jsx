@@ -1,23 +1,28 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import App from "./App.jsx";
+import App from "./App";
+
+// Redux
+import { Provider } from "react-redux";
+import store from "./redux/store";
+
+// Router
 import { BrowserRouter } from "react-router-dom";
 
-// 👇 importa theme y GlobalStyle de styled-components
+// Tema y estilos globales (están en src/styles/)
 import { ThemeProvider } from "styled-components";
-import theme from "./styles/theme.js";
-import GlobalStyle from "./styles/GlobalStyle.js";
-
-// (opcional) ya no necesitas los estilos globales viejos
-// import "./index.css";
+import theme from "./styles/theme";
+import GlobalStyle from "./styles/GlobalStyle";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <ThemeProvider theme={theme}>
-      <GlobalStyle />
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
-    </ThemeProvider>
+    <Provider store={store}>
+      <ThemeProvider theme={theme}>
+        <GlobalStyle />
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </ThemeProvider>
+    </Provider>
   </React.StrictMode>
 );
