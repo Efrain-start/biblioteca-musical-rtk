@@ -1,72 +1,54 @@
-import { useParams, Link } from "react-router-dom";
-import { useFetch } from "../../hooks/useFetch";
+// src/components/SongDetail/index.jsx
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
 
-const BASE_URL = "https://theaudiodb.com/api/v1/json/2";
+const SongDetail = () => {
+  const { id } = useParams(); // viene desde /song/:id
+  const [song, setSong] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
 
-export default function SongDetail() {
-  const { id } = useParams();
+  useEffect(() => {
+    const fetchSongDetail = async () => {
+      try {
+        setLoading(true);
+        setError(null);
 
-  const url = `${BASE_URL}/album.php?m=${id}`;
-  const { data, loading, error, refetch } = useFetch(url);
+        // Ejemplo de endpoint para detalle (ajusta a tu API real)
+        const url = `https://theaudiodb.com/api/v1/json/2/album.php?m=${id}`;
 
-  if (loading) {
-    return <p>Cargando detalles...</p>;
-  }
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error("Error al obtener detalles");
+        }
+        const data = await response.json();
 
-  if (error) {
-    return (
-      <div>
-        <p>Hubo un problema al cargar los detalles.</p>
-        <p style={{ fontSize: "0.9rem", opacity: 0.7 }}>
-          Detalle técnico: {error}
-        </p>
-        <button onClick={refetch}>Reintentar</button>
-        <p>
-          <Link to="/">&larr; Volver a la búsqueda</Link>
-        </p>
-      </div>
-    );
-  }
+        // Ajusta según la estructura de respuesta
+        const album = data.album && data.album[0];
+        setSong(album || null);
+      } catch (err) {
+        setError(err.message || "Error al obtener detalles");
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  const album = data?.album?.[0];
+    fetchSongDetail();
+  }, [id]);
 
-  if (!album) {
-    return (
-      <div>
-        <p>No se encontró información para este álbum.</p>
-        <p>
-          <Link to="/">&larr; Volver a la búsqueda</Link>
-        </p>
-      </div>
-    );
-  }
+  if (loading) return <p>Cargando detalles...</p>;
+  if (error) return <p style={{ color: "red" }}>Error: {error}</p>;
+  if (!song) return <p>No se encontraron detalles para esta canción/álbum.</p>;
 
   return (
-    <section className="song-detail">
-      <p>
-        <Link to="/">&larr; Volver a la búsqueda</Link>
-      </p>
-
-      <h2>{album.strAlbum}</h2>
-      <p>Artista: {album.strArtist}</p>
-      {album.intYearReleased && <p>Año: {album.intYearReleased}</p>}
-      {album.strGenre && <p>Género: {album.strGenre}</p>}
-
-      {album.strAlbumThumb && (
-        <img
-          className="song-detail__thumb"
-          src={album.strAlbumThumb}
-          alt={album.strAlbum}
-        />
-      )}
-
-      {album.strDescriptionES && (
-        <p style={{ marginTop: "1rem" }}>{album.strDescriptionES}</p>
-      )}
-
-      {!album.strDescriptionES && album.strDescriptionEN && (
-        <p style={{ marginTop: "1rem" }}>{album.strDescriptionEN}</p>
-      )}
+    <section>
+      <h2>{song.strAlbum}</h2>
+      <p>Artista: {song.strArtist}</p>
+      {song.intYearReleased && <p>Año: {song.intYearReleased}</p>}
+      {song.strGenre && <p>Género: {song.strGenre}</p>}
+      {song.strDescriptionEN && <p>{song.strDescriptionEN}</p>}
     </section>
   );
-}
+};
+
+export default SongDetail;

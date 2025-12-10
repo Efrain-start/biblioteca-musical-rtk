@@ -1,23 +1,38 @@
 import { useState } from "react";
-import { Form, Input, Btn } from "./SearchBarStyles";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchSongs } from "../../redux/slices/searchSlice";
 
-export default function SearchBar({ onSearch, initialValue = "" }) {
-  const [value, setValue] = useState(initialValue);
+const SearchBar = () => {
+  const [term, setTerm] = useState("");
+  const dispatch = useDispatch();
+
+  // leemos loading y error del slice search
+  const { loading, error } = useSelector((state) => state.search);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSearch?.(value);
+    if (!term.trim()) return;
+    dispatch(fetchSongs(term));
   };
 
   return (
-    <Form onSubmit={handleSubmit}>
-      <Input
-        type="text"
-        placeholder="Escribe un artista..."
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-      />
-      <Btn type="submit">Buscar</Btn>
-    </Form>
+    <section>
+      <form onSubmit={handleSubmit}>
+        <input
+          type="text"
+          placeholder="Busca un artista o álbum"
+          value={term}
+          onChange={(e) => setTerm(e.target.value)}
+        />
+        <button type="submit" disabled={loading}>
+          {loading ? "Buscando..." : "Buscar"}
+        </button>
+      </form>
+
+      {loading && <p>Cargando...</p>}
+      {error && <p style={{ color: "red" }}>Error: {error}</p>}
+    </section>
   );
-}
+};
+
+export default SearchBar;

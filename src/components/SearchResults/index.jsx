@@ -1,66 +1,49 @@
-// src/components/SearchResults/index.jsx
-import {
-  ResultsWrapper,
-  ResultsGrid,
-  AlbumCard,
-  AlbumThumb,
-  AlbumInfo,
-  DetailLink,
-  EmptyText,
-} from "./SearchResultsStyles";
+import { useDispatch, useSelector } from "react-redux";
+import { addSong } from "../../redux/slices/librarySlice";
+import { Link } from "react-router-dom";
 
-// 👉 Redux
-import { useDispatch } from "react-redux";
-import { addSong } from "../../redux/libraryActions";
-
-export default function SearchResults({ albums = [] }) {
+const SearchResults = () => {
   const dispatch = useDispatch();
 
-  if (!albums.length) {
-    return <EmptyText>Sin resultados…</EmptyText>;
+  const { results, loading, error } = useSelector((state) => state.search);
+
+  if (loading) return <p>Cargando...</p>;
+  if (error) return <p style={{ color: "red" }}>Error: {error}</p>;
+
+  if (!results || results.length === 0) {
+    return <p>No hay resultados. Haz una búsqueda para empezar.</p>;
   }
 
-  const handleAddToLibrary = (album) => {
-    // Armamos el objeto "canción" que se guardará en Redux
-    const songForLibrary = {
-      id: album.idAlbum,                 // ID único
-      title: album.strAlbum,             // Título
-      artist: album.strArtist,           // Artista
-      album: album.strAlbum,             // Álbum (usamos el mismo nombre)
-    };
-
-    dispatch(addSong(songForLibrary));
-  };
-
   return (
-    <ResultsWrapper>
-      <ResultsGrid>
-        {albums.map((album) => (
-          <AlbumCard key={album.idAlbum}>
-            {album.strAlbumThumb && (
-              <AlbumThumb
-                src={album.strAlbumThumb}
-                alt={`Portada del álbum ${album.strAlbum}`}
-              />
-            )}
+    <section>
+      <h2>Resultados de la búsqueda</h2>
+      <ul>
+        {results.map((item) => (
+          <li key={item.idAlbum}>
+            <h3>{item.strAlbum}</h3>
+            <p>{item.strArtist}</p>
 
-            <AlbumInfo>
-              <h3>{album.strAlbum}</h3>
-              <p>{album.strArtist}</p>
-              <p>Año: {album.intYearReleased || "N/A"}</p>
+            {/* Ruta de detalle: ajusta si en tu router se llama distinto */}
+            <Link to={`/song/${item.idAlbum}`}>Ver detalles</Link>
 
-              <DetailLink to={`/album/${album.idAlbum}`}>
-                Ver detalles
-              </DetailLink>
-
-              {/* 👇 Nuevo botón para agregar a la biblioteca */}
-              <button onClick={() => handleAddToLibrary(album)}>
-                Agregar a mi biblioteca
-              </button>
-            </AlbumInfo>
-          </AlbumCard>
+            <button
+              onClick={() =>
+                dispatch(
+                  addSong({
+                    id: item.idAlbum,
+                    title: item.strAlbum,
+                    artist: item.strArtist,
+                  })
+                )
+              }
+            >
+              Agregar a mi biblioteca
+            </button>
+          </li>
         ))}
-      </ResultsGrid>
-    </ResultsWrapper>
+      </ul>
+    </section>
   );
-}
+};
+
+export default SearchResults;
